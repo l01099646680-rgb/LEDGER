@@ -908,8 +908,14 @@ function normalizeInboxText(value){
     .replace(/\(주\)|주식회사/g,"")
     .replace(/[\s()[\]{}.,:;·\-_/\\*#]+/g,"");
 }
+function isInboxCancel(it){
+  if(!it)return false;
+  if(it.type==="cancel")return true;
+  const text=String(it.merchant||"")+" "+String(it.raw||"");
+  return /승인\s*취소|결제\s*취소|카드\s*취소|매입\s*취소|취소(?:완료|처리)?|환불(?:완료|처리)?/i.test(text);
+}
 function inboxDirection(it){
-  return it.type==="cancel"||it.type==="income"?"income":"expense";
+  return isInboxCancel(it)||it.type==="income"?"income":"expense";
 }
 function inboxSource(it){
   const issuer=String(it.issuer||"");
@@ -1025,6 +1031,62 @@ function groupInboxItems(items){
   }
   return groups;
 }
+function cancellationMerchant(it){
+  return normalizeInboxText(it&&it.merchant)
+    .replace(/승인취소|결제취소|카드취소|매입취소|취소완료|취소처리|취소|환불완료|환불처리|환불/g,"");
+}
+function cancellationPairInfo(cancel,purchase){
+  if(!isInboxCancel(cancel)||isInboxCancel(purchase)||purchase.type==="income"||
+      Number(cancel.amount)!==Number(purchase.amount))return null;
+  const cancelTime=inboxTimestamp(cancel),purchaseTime=inboxTimestamp(purchase);
+  if(cancelTime!==null&&purchaseTime!==null){
+    if(purchaseTime>cancelTime+INBOX_DUP_WINDOW||cancelTime-purchaseTime>31*24*60*60*1000)return null;
+  }
+  const cancelMerchant=cancellationMerchant(cancel),purchaseMerchant=cancellationMerchant(purchase);
+  const preciseMerchant=Boolean(cancelMerchant&&purchaseMerchant&&
+    !isGenericInboxMerchant(cancelMerchant)&&!isGenericInboxMerchant(purchaseMerchant));
+  if(preciseMerchant&&!(cancelMerchant===purchaseMerchant||
+      cancelMerchant.includes(purchaseMerchant)||purchaseMerchant.includes(cancelMerchant)))return null;
+
+  const cancelIssuer=normalizeInboxText(cancel.issuer),purchaseIssuer=normalizeInboxText(purchase.issuer);
+  const sameIssuer=Boolean(cancelIssuer&&purchaseIssuer&&cancelIssuer===purchaseIssuer);
+  const sameDate=String(cancel.date||"")===String(purchase.date||"");
+  if(!preciseMerchant&&(!sameDate||
+      (cancelIssuer&&purchaseIssuer&&!sameIssuer)))return null;
+
+  let score=preciseMerchant?100:0;
+  if(sameIssuer)score+=20;
+  if(sameDate)score+=15;
+  if(inboxSource(cancel)===inboxSource(purchase))score+=5;
+  if(cancelTime!==null&&purchaseTime!==null){
+    score+=Math.max(0,10-Math.floor((cancelTime-purchaseTime)/(60*60*1000)));
+  }
+  return {score,preciseMerchant};
+}
+function filterCanceledInboxItems(items){
+  const hidden=new Set();
+  const cancellations=items.filter(isInboxCancel);
+  for(const cancel of cancellations){
+    hidden.add(String(cancel.id));
+    const candidates=items
+      .filter(item=>!isInboxCancel(item)&&item.type!=="income")
+      .map(item=>({item,info:cancellationPairInfo(cancel,item)}))
+      .filter(entry=>entry.info);
+    const precise=candidates.filter(entry=>entry.info.preciseMerchant);
+    const pool=precise.length?precise:candidates;
+    // 가맹점명이 없는 동일 금액 결제가 여러 건이면 원결제는 임의로 지우지 않음
+    if(!pool.length||(!precise.length&&pool.length!==1))continue;
+    pool.sort((a,b)=>b.info.score-a.info.score);
+    const target=pool[0].item;
+    for(const item of items){
+      if(!isInboxCancel(item)&&sameInboxTransaction(target,item))hidden.add(String(item.id));
+    }
+  }
+  return {
+    items:items.filter(item=>!hidden.has(String(item.id))),
+    hiddenIds:[...hidden]
+  };
+}
 function findRegisteredInboxTransaction(it){
   const sourceIds=new Set((it.inboxIds||[it.id]).map(String));
   const fingerprint=inboxRawFingerprint(it);
@@ -1079,7 +1141,9 @@ async function loadInbox(){
     const d=await r.json();
     if(!d.ok)throw 0;
     const pending=(d.items||[]).sort((a,b)=>b.createdAt-a.createdAt);
-    const grouped=groupInboxItems(pending);
+    const canceled=filterCanceledInboxItems(pending);
+    if(canceled.hiddenIds.length)await confirmInboxIds(canceled.hiddenIds,w);
+    const grouped=groupInboxItems(canceled.items);
     const registered=grouped.filter(it=>findRegisteredInboxTransaction(it));
     for(const it of registered)await confirmInboxIds(it.inboxIds,w);
     const items=grouped.filter(it=>!registered.includes(it));
@@ -1098,8 +1162,7 @@ async function loadInbox(){
       const catOpts=catList.map(cc=>
         `<option value="${cc.id}"${cc.id===cat?" selected":""}>${cc.icon} ${cc.name}</option>`).join("");
       const badge=isIncome
-        ?'<span style="color:var(--income);font-size:11px"> (입금)</span>'
-        :(it.type==="cancel"?'<span style="color:var(--transfer);font-size:11px"> (취소)</span>':'');
+        ?'<span style="color:var(--income);font-size:11px"> (입금)</span>':'';
       return `<div class="card" style="margin-bottom:10px;padding:13px 14px" data-inbox="${it.id}">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
           <div style="font-size:13px;font-weight:600">${esc(cleanInboxMerchant(it.merchant||"미상"))}${badge}</div>
@@ -1141,16 +1204,16 @@ async function inboxRegister(it,card,w){
   }
   const cat=card.querySelector(".ib-cat").value;
   const acct=card.querySelector(".ib-acct").value;
-  // 취소 건은 수입(환불)로, 일반은 지출로
+  // 취소 알림은 loadInbox에서 자동 정리되며, 일반 입금만 수입으로 등록
   S.transactions.push({
     id:uid(),
-    type:(it.type==="cancel"||it.type==="income")?"income":"expense",
+    type:it.type==="income"?"income":"expense",
     amount:it.amount,
     category:cat,
     account:acct,
     toAccount:null,
     date:it.date,
-    memo:cleanInboxMerchant(it.merchant||"")+(it.type==="cancel"?" 취소":""),
+    memo:cleanInboxMerchant(it.merchant||""),
     inboxIds:it.inboxIds||[String(it.id)],
     inboxTime:it.time||"",
     inboxSource:inboxSource(it),
