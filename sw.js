@@ -2,7 +2,7 @@
 
 const scope = self.registration.scope;
 const cachePrefix = "pwa-shell:" + scope + ":";
-const cacheName = cachePrefix + "v1";
+const cacheName = cachePrefix + "v2";
 const entry = new URL("./budget.html", scope).href;
 const shell = new Set([entry, ...[
   "pwa-install.js",
@@ -42,7 +42,7 @@ self.addEventListener("fetch", event => {
   event.respondWith((async () => {
     let response;
     try {
-      response = await fetch(request);
+      response = await fetch(request, key === entry ? { cache: "no-cache" } : undefined);
     } catch {
       return (await caches.match(key, { cacheName })) || Response.error();
     }

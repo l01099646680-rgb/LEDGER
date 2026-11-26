@@ -81,7 +81,8 @@ main{max-width:760px;margin:0 auto;padding:18px 16px}
   display:flex;flex-direction:column;gap:2px;margin-top:7px}
 .income-sub .irow{display:flex;align-items:center;justify-content:space-between;gap:7px;
   white-space:nowrap}
-.income-sub b{font-weight:500;color:var(--muted)}
+.income-sub .irow span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.income-sub b{font-weight:500;color:var(--muted);flex-shrink:0}
 .wealth-sub{font-family:var(--mono);font-size:10.5px;color:var(--muted2);
   display:flex;flex-direction:column;gap:2px;margin-top:7px}
 .wealth-sub .wrow{display:flex;align-items:center;justify-content:space-between;gap:7px;
@@ -95,6 +96,38 @@ main{max-width:760px;margin:0 auto;padding:18px 16px}
   .expense-sub,.income-sub,.wealth-sub{font-size:9px}
   .expense-sub .long{display:none}
   .expense-sub .short{display:inline}
+}
+
+/* Motorcycle income and running costs */
+.moto-card{padding:16px}
+.moto-main{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+.moto-main>*{min-width:0}
+.moto-label{font-size:13px;color:var(--muted);font-weight:500}
+.moto-profit{font-family:var(--mono);font-size:25px;font-weight:700;letter-spacing:-.035em;
+  margin-top:4px;overflow-wrap:anywhere;line-height:1.2}
+.moto-totals{display:flex;flex-direction:column;gap:7px}
+.moto-total{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:12px;color:var(--muted);padding:5px 2px;text-align:left}
+.moto-total b{font-family:var(--mono);font-size:14px;font-weight:600;white-space:nowrap}
+button.moto-total{border-radius:7px;transition:background .15s}
+button.moto-total:hover,button.moto-total:focus-visible{background:var(--surface2);outline:1px solid var(--line2)}
+.moto-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+  border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.moto-breakdown button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;
+  border:1px solid var(--line);border-radius:9px;padding:10px 11px;background:var(--surface2);
+  text-align:left;min-width:0;transition:border-color .15s}
+.moto-breakdown button:hover,.moto-breakdown button:focus-visible{border-color:var(--amber-dim);outline:none}
+.moto-breakdown span{font-size:12px;color:var(--muted)}
+.moto-breakdown b{font-family:var(--mono);font-size:14px;font-weight:600;white-space:nowrap;letter-spacing:-.03em}
+.moto-hint{font-size:12px;color:var(--muted2);margin-top:10px;text-align:center}
+@media(max-width:520px){
+  .moto-card{padding:13px}
+  .moto-main{gap:12px}
+  .moto-profit{font-size:21px}
+  .moto-total{font-size:11.5px;gap:5px}
+  .moto-total b,.moto-breakdown b{font-size:12px}
+  .moto-breakdown{gap:6px}
+  .moto-breakdown button{padding:9px 7px}
 }
 
 /* month switcher */
@@ -251,6 +284,15 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
 .catpick button.on{border-color:var(--amber);background:rgba(245,166,35,.1)}
 .catpick .ce{font-size:20px} .catpick .cn{font-size:10.5px;color:var(--muted)}
 .catpick button.on .cn{color:var(--text)}
+.moto-type-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.moto-type-pick button{padding:11px 5px;border:1px solid var(--line);border-radius:10px;
+  background:var(--surface2);color:var(--muted);font-size:13px;white-space:nowrap}
+.moto-type-pick button.on{border-color:var(--amber);color:var(--text);background:rgba(245,166,35,.1);font-weight:600}
+.moto-type-pick button:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.moto-type-hint{font-size:12px;color:var(--muted2);margin-top:6px}
+#motorcycleExpenseField[hidden],#categoryDetailFilters[hidden],.ib-motorcycle-detail[hidden]{display:none}
+.ib-motorcycle-detail{margin-bottom:10px}
+.ib-motorcycle-detail label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .btn{width:100%;padding:15px;border-radius:12px;background:var(--amber);color:#0a0e14;font-weight:700;
   font-size:15px;transition:.15s;margin-top:6px}
@@ -335,6 +377,26 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
           <div class="wrow total"><span>순이체</span><b id="sWealthTransfer">₩0</b></div>
         </div>
       </div>
+    </div>
+
+    <div class="section-h"><span class="t">오토바이 수익</span><span class="rule"></span></div>
+    <div class="card moto-card" id="motorcycleSummary">
+      <div class="moto-main">
+        <div>
+          <div class="moto-label">오토바이 순수익</div>
+          <div class="moto-profit mono" id="sMotorcycleProfit">₩0</div>
+        </div>
+        <div class="moto-totals">
+          <div class="moto-total"><span>수입</span><b class="pos" id="sMotorcycleIncome">₩0</b></div>
+          <button type="button" class="moto-total" data-moto-detail="all" aria-label="오토바이 총지출 상세"><span>총지출</span><b class="neg" id="sMotorcycleTotalCost">₩0</b></button>
+        </div>
+      </div>
+      <div class="moto-breakdown" aria-label="오토바이 지출 세부내역">
+        <button type="button" data-moto-detail="fuel"><span>⛽ 기름값</span><b id="sMotorcycleFuel">₩0</b></button>
+        <button type="button" data-moto-detail="maintenance"><span>🔧 정비</span><b id="sMotorcycleMaintenance">₩0</b></button>
+        <button type="button" data-moto-detail="other"><span>📦 기타</span><b id="sMotorcycleOther">₩0</b></button>
+      </div>
+      <div class="moto-hint">세부 지출을 누르면 해당 월의 기록을 확인할 수 있습니다.</div>
     </div>
 
     <div class="section-h"><span class="t">카테고리별 지출</span><span class="rule"></span></div>
@@ -469,6 +531,11 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
     <label>카테고리</label>
     <div class="catpick" id="catPick"></div>
   </div>
+  <div class="field" id="motorcycleExpenseField" hidden>
+    <label id="motorcycleExpenseLabel">오토바이 지출 세부내역</label>
+    <div class="moto-type-pick" id="motorcycleExpensePick" role="group" aria-labelledby="motorcycleExpenseLabel"></div>
+    <div class="moto-type-hint">장비·보험 등은 기타로 기록하세요.</div>
+  </div>
   <div class="row2">
     <div class="field" id="acctField">
       <label id="acctLabel">계좌</label>
@@ -505,6 +572,7 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
     </div>
     <div class="category-detail-total" id="categoryDetailTotal">₩0</div>
   </div>
+  <div id="categoryDetailFilters" class="txfilter" hidden></div>
   <div id="categoryDetailList"></div>
   <div class="category-detail-hint">내역을 누르면 수정할 수 있습니다.</div>
 </div>
@@ -569,12 +637,17 @@ const DEF_CATS={
   ],
   income:[
     {id:"i_salary",name:"급여",icon:"💰",color:"#3fb950"},
-    {id:"i_side",name:"부수입",icon:"💸",color:"#00cec9"},
+    {id:"i_side",name:"오토바이 수입",icon:"💸",color:"#00cec9"},
     {id:"i_pocket",name:"용돈",icon:"🪙",color:"#fdcb6e"},
     {id:"i_fin",name:"금융수입",icon:"📈",color:"#0984e3"},
     {id:"i_etc",name:"기타",icon:"📥",color:"#95a5a6"}
   ]
 };
+const MOTORCYCLE_EXPENSE_TYPES=[
+  {id:"fuel",name:"기름값",icon:"⛽"},
+  {id:"maintenance",name:"정비",icon:"🔧"},
+  {id:"other",name:"기타",icon:"📦"}
+];
 const ACCT_ICONS={cash:"💵",bank:"🏦",card:"💳",invest:"📊",saving:"🐖",etc:"📁"};
 const ACCT_NAMES={cash:"현금",bank:"은행",card:"카드",invest:"투자",saving:"적금",etc:"기타"};
 const ACCT_COLORS=["#f5a623","#58a6ff","#3fb950","#e056fd","#ff6b6b","#00cec9","#fdcb6e","#a29bfe"];
@@ -611,6 +684,9 @@ function ensureDefaultCategories(d){
       }
     }
   }
+  // i_side ID를 그대로 유지해 기존 부수입 기록과 동기화 데이터가 이어지도록 함
+  const motorcycleIncome=d.categories.income.find(c=>c.id==="i_side");
+  if(motorcycleIncome)motorcycleIncome.name="오토바이 수입";
   return d;
 }
 function cloneData(value){return JSON.parse(JSON.stringify(value));}
@@ -807,6 +883,23 @@ function catById(id){for(const t of["expense","income"])
   return {name:"기타",icon:"📦",color:"#95a5a6"};}
 function acctById(id){return S.accounts.find(a=>a.id===id)||{name:"?",color:"#666",init:0};}
 
+function isMotorcycleExpense(tx){return Boolean(tx&&tx.type==="expense"&&tx.category==="c_motorcycle");}
+function validMotorcycleExpenseType(value){return MOTORCYCLE_EXPENSE_TYPES.some(type=>type.id===value);}
+function guessMotorcycleExpenseType(value){
+  const text=String(value||"").toLowerCase();
+  if(/(?:엔진|미션)\s*오일|오일\s*(?:교환|교체|필터)|정비|수리|공임|타이어|펑크|브레이크|체인|스프로킷|스프라켓|점화\s*플러그|구동\s*벨트|기어\s*레버|배터리\s*(?:교환|교체)|견인/.test(text))return "maintenance";
+  if(/주유|기름\s*값|휘발유|가솔린|등유|오일\s*뱅크|칼텍스|s[\s-]*oil|에쓰\s*오일|에스\s*오일|sk\s*(?:에너지|주유)/.test(text))return "fuel";
+  return "other";
+}
+function motorcycleExpenseKind(tx){
+  return validMotorcycleExpenseType(tx&&tx.motorcycleExpenseType)?tx.motorcycleExpenseType:
+    guessMotorcycleExpenseType(tx&&tx.memo);
+}
+function motorcycleExpenseName(value){return (MOTORCYCLE_EXPENSE_TYPES.find(type=>type.id===value)||MOTORCYCLE_EXPENSE_TYPES[2]).name;}
+function motorcycleExpenseOptions(value){
+  return MOTORCYCLE_EXPENSE_TYPES.map(type=>`<option value="${type.id}"${value===type.id?" selected":""}>${type.icon} ${type.name}</option>`).join("");
+}
+
 // current viewing month
 let cur=new Date(); cur.setDate(1);
 const ym=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
@@ -830,7 +923,7 @@ function netWorth(){return S.accounts.reduce((s,a)=>s+acctBalance(a.id),0);}
 /* ---------- month aggregates ---------- */
 function monthAgg(d){
   let income=0,expense=0,investTransfer=0,savingTransfer=0;
-  const byCat={},byIncomeCat={};
+  const byCat={},byIncomeCat={},motorcycleExpenses={fuel:0,maintenance:0,other:0};
   for(const t of S.transactions){
     if(!inMonth(t,d))continue;
     if(t.type==="income"){
@@ -840,7 +933,8 @@ function monthAgg(d){
       byIncomeCat[incomeCategory]=(byIncomeCat[incomeCategory]||0)+t.amount;
     }
     else if(t.type==="expense"){expense+=t.amount;
-      byCat[t.category]=(byCat[t.category]||0)+t.amount;}
+      byCat[t.category]=(byCat[t.category]||0)+t.amount;
+      if(isMotorcycleExpense(t))motorcycleExpenses[motorcycleExpenseKind(t)]+=t.amount;}
     else if(t.type==="transfer"){
       const from=(S.accounts.find(a=>a.id===t.account)||{}).type;
       const to=(S.accounts.find(a=>a.id===t.toAccount)||{}).type;
@@ -852,8 +946,10 @@ function monthAgg(d){
   }
   const loanAmt=byCat["c_loan"]||0;
   const motorcycleAmt=byCat["c_motorcycle"]||0;
+  const motorcycleIncome=byIncomeCat["i_side"]||0;
   const excludedExpenseAmt=loanAmt+motorcycleAmt;
   return {income,expense,net:income-expense,byCat,byIncomeCat,loanAmt,motorcycleAmt,
+    motorcycleIncome,motorcycleExpenses,motorcycleProfit:motorcycleIncome-motorcycleAmt,
     investTransfer,savingTransfer,wealthTransfer:investTransfer+savingTransfer,
     excludedExpenseAmt,expenseExLoanAndMotorcycle:expense-excludedExpenseAmt};
 }
@@ -1139,6 +1235,7 @@ async function loadInbox(){
     list.innerHTML=items.map(it=>{
       const isIncome=it.type==="income";
       const cat=it.category||(isIncome?null:guessCatLocal(it.merchant+" "+(it.raw||"")));
+      const motorcycleType=guessMotorcycleExpenseType(String(it.merchant||"")+" "+String(it.raw||""));
       const acctOpts=S.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("");
       const catList=isIncome?S.categories.income:S.categories.expense;
       const catOpts=catList.map(cc=>
@@ -1155,6 +1252,10 @@ async function loadInbox(){
           <select class="inp ib-cat" style="padding:9px 12px">${catOpts}</select>
           <select class="inp ib-acct" style="padding:9px 12px">${acctOpts}</select>
         </div>
+        ${isIncome?"":`<div class="ib-motorcycle-detail"${cat==="c_motorcycle"?"":" hidden"}>
+          <label>오토바이 지출 세부내역</label>
+          <select class="inp ib-motorcycle-type" aria-label="오토바이 지출 세부내역">${motorcycleExpenseOptions(motorcycleType)}</select>
+        </div>`}
         <div class="btnrow">
           <button class="btn ghost ib-skip" style="flex:0 0 80px;padding:11px">삭제</button>
           <button class="btn ib-add" style="padding:11px">등록</button>
@@ -1164,7 +1265,11 @@ async function loadInbox(){
     // 이벤트 연결
     list.querySelectorAll("[data-inbox]").forEach(card=>{
       const id=card.dataset.inbox;
-      const it=items.find(x=>x.id===id);
+      const it=items.find(x=>String(x.id)===id);
+      const detail=card.querySelector(".ib-motorcycle-detail");
+      if(detail)card.querySelector(".ib-cat").onchange=event=>{
+        detail.hidden=event.target.value!=="c_motorcycle";
+      };
       card.querySelector(".ib-add").onclick=()=>inboxRegister(it,card,w);
       card.querySelector(".ib-skip").onclick=()=>inboxDelete(it,card,w);
     });
@@ -1186,12 +1291,14 @@ async function inboxRegister(it,card,w){
   }
   const cat=card.querySelector(".ib-cat").value;
   const acct=card.querySelector(".ib-acct").value;
+  const motorcycleType=card.querySelector(".ib-motorcycle-type")?.value;
   // 취소 알림은 loadInbox에서 자동 정리되며, 일반 입금만 수입으로 등록
   S.transactions.push({
     id:uid(),
     type:it.type==="income"?"income":"expense",
     amount:it.amount,
     category:cat,
+    ...(it.type!=="income"&&cat==="c_motorcycle"?{motorcycleExpenseType:validMotorcycleExpenseType(motorcycleType)?motorcycleType:guessMotorcycleExpenseType(String(it.merchant||"")+" "+String(it.raw||""))}:{}),
     account:acct,
     toAccount:null,
     date:it.date,
@@ -1296,6 +1403,17 @@ function renderDash(){
   $("#sSavingTransfer").textContent=won(m.savingTransfer);
   $("#sWealthTransfer").textContent=won(m.wealthTransfer);
 
+  $("#sMotorcycleIncome").textContent=won(m.motorcycleIncome);
+  $("#sMotorcycleTotalCost").textContent=won(m.motorcycleAmt);
+  const profit=$("#sMotorcycleProfit");
+  profit.textContent=(m.motorcycleProfit>0?"+":"")+won(m.motorcycleProfit);
+  profit.className="moto-profit mono"+(m.motorcycleProfit>0?" pos":m.motorcycleProfit<0?" neg":"");
+  $("#sMotorcycleFuel").textContent=won(m.motorcycleExpenses.fuel);
+  $("#sMotorcycleMaintenance").textContent=won(m.motorcycleExpenses.maintenance);
+  $("#sMotorcycleOther").textContent=won(m.motorcycleExpenses.other);
+  $$("#motorcycleSummary [data-moto-detail]").forEach(button=>button.onclick=()=>
+    openCategoryExpenseSheet("c_motorcycle",button.dataset.motoDetail));
+
   drawDonut("#donut","#legend",m.byCat,m.expense,"지출");
   drawBars();
   renderBudgetMini(m);
@@ -1342,20 +1460,32 @@ function drawDonut(donutSel,legSel,byCat,total,centerLabel){
   }
 }
 
-function categoryExpenseTransactions(categoryId,date=cur){
+function categoryExpenseTransactions(categoryId,date=cur,motorcycleFilter="all"){
   return S.transactions
-    .filter(t=>t.type==="expense"&&t.category===categoryId&&inMonth(t,date))
+    .filter(t=>t.type==="expense"&&t.category===categoryId&&inMonth(t,date)&&
+      (categoryId!=="c_motorcycle"||!validMotorcycleExpenseType(motorcycleFilter)||motorcycleExpenseKind(t)===motorcycleFilter))
     .slice().sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
 }
-function openCategoryExpenseSheet(categoryId){
+function openCategoryExpenseSheet(categoryId,motorcycleFilter="all"){
   const category=S.categories.expense.find(c=>c.id===categoryId);
   if(!category)return;
-  const txs=categoryExpenseTransactions(categoryId);
+  const isMotorcycle=categoryId==="c_motorcycle";
+  const filter=isMotorcycle&&validMotorcycleExpenseType(motorcycleFilter)?motorcycleFilter:"all";
+  const txs=categoryExpenseTransactions(categoryId,cur,filter);
   const total=txs.reduce((sum,t)=>sum+Number(t.amount||0),0);
-  $("#categoryDetailTitle").textContent=category.icon+" "+category.name+" 지출";
+  $("#categoryDetailTitle").textContent=isMotorcycle?category.icon+" 오토바이 지출"+(filter!=="all"?" · "+motorcycleExpenseName(filter):""):category.icon+" "+category.name+" 지출";
   $("#categoryDetailPeriod").textContent=cur.getFullYear()+"년 "+(cur.getMonth()+1)+"월";
   $("#categoryDetailCount").textContent=txs.length+"건";
   $("#categoryDetailTotal").textContent="-"+won(total);
+
+  const filters=$("#categoryDetailFilters");
+  filters.hidden=!isMotorcycle;
+  if(isMotorcycle){
+    filters.innerHTML=[{id:"all",name:"전체"},...MOTORCYCLE_EXPENSE_TYPES].map(type=>
+      `<button type="button" class="chip${filter===type.id?" on":""}" data-moto-filter="${type.id}" aria-pressed="${filter===type.id}">${type.name}</button>`).join("");
+    filters.querySelectorAll("[data-moto-filter]").forEach(button=>button.onclick=()=>
+      openCategoryExpenseSheet(categoryId,button.dataset.motoFilter));
+  }else filters.innerHTML="";
 
   const list=$("#categoryDetailList");
   if(!txs.length){
@@ -1377,8 +1507,8 @@ function openCategoryExpenseSheet(categoryId){
         const memo=transactionMemoDisplay(tx),time=items.length>1?transactionTime(tx):"";
         html+=`<div class="tx" data-category-tx="${tx.id}">
           <div class="cico" style="background:${category.color}22">${category.icon}</div>
-          <div class="info"><div class="titleline"><div class="cat">${esc(memo||category.name+" 지출")}</div>${time?`<span class="time">${time}</span>`:""}</div>
-          <div class="meta">${esc(account.name)}</div></div>
+          <div class="info"><div class="titleline"><div class="cat">${esc(memo||(isMotorcycle?motorcycleExpenseName(motorcycleExpenseKind(tx)):category.name+" 지출"))}</div>${time?`<span class="time">${time}</span>`:""}</div>
+          <div class="meta">${esc(account.name)}${isMotorcycle?" · "+motorcycleExpenseName(motorcycleExpenseKind(tx)):""}</div></div>
           <div class="amt neg">-${won(tx.amount)}</div></div>`;
       }
       html+=`</div>`;
@@ -1468,9 +1598,10 @@ function renderTx(){
       }else{
         const c=catById(t.category),a=acctById(t.account);
         const sign=t.type==="income"?"+":"-";
+        const subcategory=isMotorcycleExpense(t)?" · "+motorcycleExpenseName(motorcycleExpenseKind(t)):"";
         html+=`<div class="tx" data-tx="${t.id}">
           <div class="cico" style="background:${c.color}22">${c.icon}</div>
-          <div class="info"><div class="titleline"><div class="cat">${c.name}</div>${time?`<span class="time">${time}</span>`:""}</div>
+          <div class="info"><div class="titleline"><div class="cat">${esc(c.name+subcategory)}</div>${time?`<span class="time">${time}</span>`:""}</div>
           <div class="meta">${a.name}${memo?" · "+esc(memo):""}</div></div>
           <div class="amt ${t.type==="income"?"pos":"neg"}">${sign}${won(t.amount)}</div></div>`;
       }
@@ -1575,12 +1706,13 @@ function renderSettings(){
 }
 
 /* ================= SHEETS ================= */
-let curType="expense",curCat=null;
+let curType="expense",curCat=null,curMotorcycleExpenseType=null;
 function openTxSheet(id){
   const del=$("#deleteTx");
   let editTx=null;
   if(id){
     const t=S.transactions.find(x=>x.id===id);
+    if(!t)return;
     editTx=t;
     $("#sheetTitle").textContent="거래 수정";
     $("#editId").value=id;
@@ -1589,6 +1721,7 @@ function openTxSheet(id){
     curCat=t.category||null;
     $("#dateInput").value=t.date;
     $("#memoInput").value=t.memo||"";
+    curMotorcycleExpenseType=isMotorcycleExpense(t)&&validMotorcycleExpenseType(t.motorcycleExpenseType)?t.motorcycleExpenseType:null;
     del.style.display="";
   }else{
     $("#sheetTitle").textContent="거래 입력";
@@ -1605,7 +1738,7 @@ function openTxSheet(id){
   if(!id)setTimeout(()=>$("#amtInput").focus(),300);
 }
 function setType(t){
-  curType=t;curCat=null;
+  curType=t;curCat=null;curMotorcycleExpenseType=null;
   $$("#typeSeg button").forEach(b=>{
     b.className=b.dataset.t===t?({expense:"on-ex",income:"on-in",transfer:"on-tr"}[t]):"";
   });
@@ -1613,17 +1746,38 @@ function setType(t){
   $("#catField").style.display=isTransfer?"none":"";
   $("#toAcctField").style.display=isTransfer?"":"none";
   $("#acctLabel").textContent=isTransfer?"보내는 계좌":"계좌";
-  if(!isTransfer)fillCatPick();
+  fillCatPick();
 }
 function fillCatPick(){
-  if(curType==="transfer")return;
+  if(curType==="transfer"){renderMotorcycleExpensePick();return;}
   const cats=S.categories[curType];
   $("#catPick").innerHTML=cats.map(c=>
     `<button data-cat="${c.id}" class="${curCat===c.id?"on":""}">
       <span class="ce">${c.icon}</span><span class="cn">${c.name}</span></button>`).join("");
   $$("#catPick button").forEach(b=>b.onclick=()=>{
+    if(curCat!==b.dataset.cat)curMotorcycleExpenseType=null;
     curCat=b.dataset.cat;fillCatPick();});
+  renderMotorcycleExpensePick();
 }
+function selectedMotorcycleExpenseType(){
+  return validMotorcycleExpenseType(curMotorcycleExpenseType)?curMotorcycleExpenseType:
+    guessMotorcycleExpenseType($("#memoInput").value);
+}
+function renderMotorcycleExpensePick(){
+  const field=$("#motorcycleExpenseField");
+  const active=curType==="expense"&&curCat==="c_motorcycle";
+  field.hidden=!active;
+  if(!active)return;
+  const selected=selectedMotorcycleExpenseType();
+  $("#motorcycleExpensePick").innerHTML=MOTORCYCLE_EXPENSE_TYPES.map(type=>
+    `<button type="button" data-moto-type="${type.id}" class="${selected===type.id?"on":""}" aria-pressed="${selected===type.id}">${type.icon} ${type.name}</button>`).join("");
+  $$("#motorcycleExpensePick button").forEach(button=>button.onclick=()=>{
+    curMotorcycleExpenseType=button.dataset.motoType;renderMotorcycleExpensePick();
+  });
+}
+$("#memoInput").addEventListener("input",()=>{
+  if(!curMotorcycleExpenseType&&curType==="expense"&&curCat==="c_motorcycle")renderMotorcycleExpensePick();
+});
 function fillAcctSelects(selectedAccount,selectedToAccount){
   const opts=S.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("");
   $("#acctSelect").innerHTML=opts;
@@ -1660,13 +1814,20 @@ $("#saveTx").onclick=()=>{
   const tx={
     id:id||uid(),type:curType,amount:amt,
     category:curType==="transfer"?null:curCat,
+    ...(curType==="expense"&&curCat==="c_motorcycle"?{motorcycleExpenseType:selectedMotorcycleExpenseType()}:{}),
     account:$("#acctSelect").value,
     toAccount:curType==="transfer"?$("#toAcctSelect").value:null,
     date:$("#dateInput").value,
     memo:$("#memoInput").value.trim(),
     updatedAt
   };
-  if(id){const i=S.transactions.findIndex(x=>x.id===id);S.transactions[i]={...S.transactions[i],...tx};}
+  if(id){
+    const i=S.transactions.findIndex(x=>x.id===id);
+    if(i<0){toast("원래 기록을 찾을 수 없습니다");return;}
+    const merged={...S.transactions[i],...tx};
+    if(!isMotorcycleExpense(merged))delete merged.motorcycleExpenseType;
+    S.transactions[i]=merged;
+  }
   else S.transactions.push(tx);
   delete S.deletedTransactions[tx.id];
   save();closeSheet();renderAll();toast(id?"수정됐습니다":"저장됐습니다");
