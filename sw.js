@@ -2,7 +2,7 @@
 
 const scope = self.registration.scope;
 const cachePrefix = "pwa-shell:" + scope + ":";
-const cacheName = cachePrefix + "v2";
+const cacheName = cachePrefix + "v3";
 const entry = new URL("./budget.html", scope).href;
 const shell = new Set([entry, ...[
   "pwa-install.js",

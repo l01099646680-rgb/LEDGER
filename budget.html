@@ -257,6 +257,17 @@ nav button.on{color:var(--amber)}
 .category-detail-total{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--expense);
   white-space:nowrap}
 .category-detail-hint{font-size:11px;color:var(--muted2);text-align:center;margin-top:14px}
+.detail-amount-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.detail-amount-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;
+  min-width:0;text-align:left;padding:10px 11px;border:1px solid var(--line);border-radius:10px;
+  background:var(--surface2);color:var(--muted);transition:border-color .15s}
+.detail-amount-grid button.on{border-color:var(--amber);background:rgba(245,166,35,.1);color:var(--text)}
+.detail-amount-grid button:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.detail-amount-grid button span{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.detail-amount-grid button b{font-family:var(--mono);font-size:14px;font-weight:600;
+  color:var(--text);letter-spacing:-.025em;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:520px){.detail-amount-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .detail-amount-grid button{padding:9px 10px}}
 
 /* type toggle in form */
 .typeseg{display:flex;background:var(--surface2);border-radius:11px;padding:4px;margin-bottom:18px}
@@ -284,15 +295,19 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
 .catpick button.on{border-color:var(--amber);background:rgba(245,166,35,.1)}
 .catpick .ce{font-size:20px} .catpick .cn{font-size:10.5px;color:var(--muted)}
 .catpick button.on .cn{color:var(--text)}
-.moto-type-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.moto-type-pick button{padding:11px 5px;border:1px solid var(--line);border-radius:10px;
-  background:var(--surface2);color:var(--muted);font-size:13px;white-space:nowrap}
-.moto-type-pick button.on{border-color:var(--amber);color:var(--text);background:rgba(245,166,35,.1);font-weight:600}
-.moto-type-pick button:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
-.moto-type-hint{font-size:12px;color:var(--muted2);margin-top:6px}
-#motorcycleExpenseField[hidden],#categoryDetailFilters[hidden],.ib-motorcycle-detail[hidden]{display:none}
-.ib-motorcycle-detail{margin-bottom:10px}
-.ib-motorcycle-detail label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.expense-type-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.expense-type-pick button{padding:11px 5px;border:1px solid var(--line);border-radius:10px;
+  background:var(--surface2);color:var(--muted);font-size:13px;min-height:42px;overflow-wrap:anywhere}
+.expense-type-pick button.on{border-color:var(--amber);color:var(--text);background:rgba(245,166,35,.1);font-weight:600}
+.expense-type-pick button:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.expense-type-pick.transport-type-pick{grid-template-columns:repeat(4,minmax(0,1fr))}
+.transport-type-pick button{font-size:14px}
+#expenseDetailLabel{font-size:14px;letter-spacing:0}
+@media(max-width:520px){.expense-type-pick.transport-type-pick{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}}
+.expense-type-hint{font-size:12px;color:var(--muted2);margin-top:6px}
+#expenseDetailField[hidden],#categoryDetailFilters[hidden],.ib-expense-detail[hidden]{display:none}
+.ib-expense-detail{margin-bottom:10px}
+.ib-expense-detail label{display:block;font-size:14px;color:var(--muted);margin-bottom:5px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .btn{width:100%;padding:15px;border-radius:12px;background:var(--amber);color:#0a0e14;font-weight:700;
   font-size:15px;transition:.15s;margin-top:6px}
@@ -531,10 +546,10 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
     <label>카테고리</label>
     <div class="catpick" id="catPick"></div>
   </div>
-  <div class="field" id="motorcycleExpenseField" hidden>
-    <label id="motorcycleExpenseLabel">오토바이 지출 세부내역</label>
-    <div class="moto-type-pick" id="motorcycleExpensePick" role="group" aria-labelledby="motorcycleExpenseLabel"></div>
-    <div class="moto-type-hint">장비·보험 등은 기타로 기록하세요.</div>
+  <div class="field" id="expenseDetailField" hidden>
+    <label id="expenseDetailLabel">지출 세부내역</label>
+    <div class="expense-type-pick" id="expenseDetailPick" role="group" aria-labelledby="expenseDetailLabel"></div>
+    <div class="expense-type-hint" id="expenseDetailHint"></div>
   </div>
   <div class="row2">
     <div class="field" id="acctField">
@@ -648,6 +663,21 @@ const MOTORCYCLE_EXPENSE_TYPES=[
   {id:"maintenance",name:"정비",icon:"🔧"},
   {id:"other",name:"기타",icon:"📦"}
 ];
+const TRANSPORT_EXPENSE_TYPES=[
+  {id:"fuel",name:"기름값",icon:"⛽"},
+  {id:"maintenance",name:"정비",icon:"🔧"},
+  {id:"insurance",name:"보험료",icon:"🛡️"},
+  {id:"taxInspection",name:"세금·검사",icon:"📋"},
+  {id:"parkingTolls",name:"주차·통행료",icon:"🅿️"},
+  {id:"publicTransit",name:"대중교통·택시",icon:"🚌"},
+  {id:"other",name:"기타",icon:"📦"}
+];
+const EXPENSE_DETAIL_GROUPS={
+  c_motorcycle:{field:"motorcycleExpenseType",title:"오토바이 지출",types:MOTORCYCLE_EXPENSE_TYPES,
+    hint:"장비·보험 등은 기타로 기록하세요."},
+  c_trans:{field:"transportExpenseType",title:"교통 지출",types:TRANSPORT_EXPENSE_TYPES,
+    hint:"자동차·대중교통 비용을 기록하세요. 배달 오토바이 비용은 오토바이지출로 기록하세요."}
+};
 const ACCT_ICONS={cash:"💵",bank:"🏦",card:"💳",invest:"📊",saving:"🐖",etc:"📁"};
 const ACCT_NAMES={cash:"현금",bank:"은행",card:"카드",invest:"투자",saving:"적금",etc:"기타"};
 const ACCT_COLORS=["#f5a623","#58a6ff","#3fb950","#e056fd","#ff6b6b","#00cec9","#fdcb6e","#a29bfe"];
@@ -884,20 +914,48 @@ function catById(id){for(const t of["expense","income"])
 function acctById(id){return S.accounts.find(a=>a.id===id)||{name:"?",color:"#666",init:0};}
 
 function isMotorcycleExpense(tx){return Boolean(tx&&tx.type==="expense"&&tx.category==="c_motorcycle");}
-function validMotorcycleExpenseType(value){return MOTORCYCLE_EXPENSE_TYPES.some(type=>type.id===value);}
 function guessMotorcycleExpenseType(value){
   const text=String(value||"").toLowerCase();
   if(/(?:엔진|미션)\s*오일|오일\s*(?:교환|교체|필터)|정비|수리|공임|타이어|펑크|브레이크|체인|스프로킷|스프라켓|점화\s*플러그|구동\s*벨트|기어\s*레버|배터리\s*(?:교환|교체)|견인/.test(text))return "maintenance";
   if(/주유|기름\s*값|휘발유|가솔린|등유|오일\s*뱅크|칼텍스|s[\s-]*oil|에쓰\s*오일|에스\s*오일|sk\s*(?:에너지|주유)/.test(text))return "fuel";
   return "other";
 }
-function motorcycleExpenseKind(tx){
-  return validMotorcycleExpenseType(tx&&tx.motorcycleExpenseType)?tx.motorcycleExpenseType:
-    guessMotorcycleExpenseType(tx&&tx.memo);
+function guessTransportExpenseType(value){
+  const text=String(value||"").toLowerCase();
+  if(/보험|보험료/.test(text))return "insurance";
+  if(/자동차\s*세|차량\s*세|취득\s*세|등록\s*세|자동차\s*검사|차량\s*검사|정기\s*검사|종합\s*검사|검사\s*비|교통안전공단/.test(text))return "taxInspection";
+  if(/(?:엔진|미션)\s*오일|오일\s*(?:교환|교체|필터)|정비|수리|공임|타이어|펑크|브레이크|세차|와이퍼|배터리\s*(?:교환|교체)|견인|카센[터타]|카\s*센터|블루핸즈|오토큐|스피드메이트/.test(text))return "maintenance";
+  if(/주차|하이\s*패스|통행료|톨게이트|유료\s*도로|도로공사|고속도로\s*요금/.test(text))return "parkingTolls";
+  if(/주유|기름\s*값|유류\s*비|연료\s*비|휘발유|경유|가솔린|등유|오일\s*뱅크|칼텍스|s[\s-]*oil|에쓰\s*오일|에스\s*오일|sk\s*(?:에너지|주유)|(?:lpg|전기차|수소차)\s*충전/.test(text))return "fuel";
+  if(/대중\s*교통|버스|지하철|택시|철도|열차|기차|코레일|\b(?:srt|ktx)\b|교통\s*카드|티머니|캐시비|카카오\s*t\b/.test(text))return "publicTransit";
+  return "other";
 }
-function motorcycleExpenseName(value){return (MOTORCYCLE_EXPENSE_TYPES.find(type=>type.id===value)||MOTORCYCLE_EXPENSE_TYPES[2]).name;}
-function motorcycleExpenseOptions(value){
-  return MOTORCYCLE_EXPENSE_TYPES.map(type=>`<option value="${type.id}"${value===type.id?" selected":""}>${type.icon} ${type.name}</option>`).join("");
+function expenseDetailGroup(categoryId){
+  return Object.hasOwn(EXPENSE_DETAIL_GROUPS,categoryId)?EXPENSE_DETAIL_GROUPS[categoryId]:null;
+}
+function validExpenseDetailType(categoryId,value){
+  return !!expenseDetailGroup(categoryId)?.types.some(type=>type.id===value);
+}
+function guessExpenseDetailType(categoryId,text){
+  if(categoryId==="c_motorcycle")return guessMotorcycleExpenseType(text);
+  if(categoryId==="c_trans")return guessTransportExpenseType(text);
+  return null;
+}
+function expenseDetailKind(tx){
+  const group=tx?.type==="expense"?expenseDetailGroup(tx.category):null;
+  if(!group)return null;
+  const detail=tx[group.field];
+  return validExpenseDetailType(tx.category,detail)?detail:guessExpenseDetailType(tx.category,tx.memo);
+}
+function expenseDetailName(categoryId,value){
+  return expenseDetailGroup(categoryId)?.types.find(type=>type.id===value)?.name||"기타";
+}
+function expenseDetailLabel(tx){
+  const detail=expenseDetailKind(tx);
+  return detail?expenseDetailName(tx.category,detail):"";
+}
+function expenseDetailOptions(categoryId,value){
+  return (expenseDetailGroup(categoryId)?.types||[]).map(type=>`<option value="${type.id}"${value===type.id?" selected":""}>${type.icon} ${type.name}</option>`).join("");
 }
 
 // current viewing month
@@ -934,7 +992,7 @@ function monthAgg(d){
     }
     else if(t.type==="expense"){expense+=t.amount;
       byCat[t.category]=(byCat[t.category]||0)+t.amount;
-      if(isMotorcycleExpense(t))motorcycleExpenses[motorcycleExpenseKind(t)]+=t.amount;}
+      if(isMotorcycleExpense(t))motorcycleExpenses[expenseDetailKind(t)]+=t.amount;}
     else if(t.type==="transfer"){
       const from=(S.accounts.find(a=>a.id===t.account)||{}).type;
       const to=(S.accounts.find(a=>a.id===t.toAccount)||{}).type;
@@ -964,6 +1022,7 @@ function guessCatLocal(text){
   const rules=[
     [/넷플릭스|유튜브\s*프리미엄|왓챠|티빙|웨이브|디즈니\s*플러스|스포티파이|멜론|구독|정기\s*결제/,"c_subscription"],
     [/오토바이|바이크|이륜차|모터사이클|스쿠터/,"c_motorcycle"],
+    [/(?:자동차|차량)\s*(?:보험|책임보험|종합보험|세금|세|검사|정비|수리)|카\s*센[터타]|블루핸즈|오토큐|스피드메이트|교통안전공단|주차(?:장|비|료)|하이\s*패스|통행료|톨게이트|세차(?:장|비)|교통\s*카드|티머니|캐시비/,"c_trans"],
     [/스타벅스|투썸|이디야|메가|빽다방|공차|커피|카페|파리바게|뚜레쥬르/,"c_cafe"],
     [/이마트|홈플러스|롯데마트|코스트코|하나로|마트|슈퍼|식자재|정육|청과|농산물|계란|달걀|쌀|식용유|반찬|장보기/,"c_grocery"],
     [/배민|요기요|쿠팡이츠|맥도날드|버거킹|롯데리아|맘스터치|김밥|분식|치킨|피자|식당|GS25|CU|씨유|세븐일레븐|편의점/,"c_food"],
@@ -978,6 +1037,25 @@ function guessCatLocal(text){
   ];
   for(const [re,cat] of rules)if(re.test(s))return cat;
   return null;
+}
+function inboxExpenseText(it){return String(it.merchant||"")+" "+String(it.raw||"");}
+function inboxCategorySuggestion(it){
+  if(it.type==="income")return it.category||null;
+  const text=inboxExpenseText(it);
+  // 자동차보험임이 명확할 때만 기존 Worker의 일반 보험 분류를 교통으로 제안
+  if((!it.category||["c_insure","c_etc"].includes(it.category))&&
+      /(?:자동차|차량)\s*(?:보험|책임\s*보험|종합\s*보험)/.test(text)&&
+      !/오토바이|바이크|이륜차|모터사이클|스쿠터/.test(text))return "c_trans";
+  return it.category||guessCatLocal(text);
+}
+function inboxExpenseDetailMarkup(it,category){
+  if(it.type==="income")return "";
+  const text=inboxExpenseText(it);
+  return Object.entries(EXPENSE_DETAIL_GROUPS).map(([id,group])=>
+    `<div class="ib-expense-detail" data-expense-category="${id}"${category===id?"":" hidden"}>
+      <label>${group.title} 세부내역</label>
+      <select class="inp ib-expense-type" aria-label="${group.title} 세부내역">${expenseDetailOptions(id,guessExpenseDetailType(id,text))}</select>
+    </div>`).join("");
 }
 
 const INBOX_DUP_WINDOW=3*60*1000;
@@ -1234,8 +1312,7 @@ async function loadInbox(){
     }
     list.innerHTML=items.map(it=>{
       const isIncome=it.type==="income";
-      const cat=it.category||(isIncome?null:guessCatLocal(it.merchant+" "+(it.raw||"")));
-      const motorcycleType=guessMotorcycleExpenseType(String(it.merchant||"")+" "+String(it.raw||""));
+      const cat=inboxCategorySuggestion(it);
       const acctOpts=S.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("");
       const catList=isIncome?S.categories.income:S.categories.expense;
       const catOpts=catList.map(cc=>
@@ -1252,10 +1329,7 @@ async function loadInbox(){
           <select class="inp ib-cat" style="padding:9px 12px">${catOpts}</select>
           <select class="inp ib-acct" style="padding:9px 12px">${acctOpts}</select>
         </div>
-        ${isIncome?"":`<div class="ib-motorcycle-detail"${cat==="c_motorcycle"?"":" hidden"}>
-          <label>오토바이 지출 세부내역</label>
-          <select class="inp ib-motorcycle-type" aria-label="오토바이 지출 세부내역">${motorcycleExpenseOptions(motorcycleType)}</select>
-        </div>`}
+        ${inboxExpenseDetailMarkup(it,cat)}
         <div class="btnrow">
           <button class="btn ghost ib-skip" style="flex:0 0 80px;padding:11px">삭제</button>
           <button class="btn ib-add" style="padding:11px">등록</button>
@@ -1266,9 +1340,9 @@ async function loadInbox(){
     list.querySelectorAll("[data-inbox]").forEach(card=>{
       const id=card.dataset.inbox;
       const it=items.find(x=>String(x.id)===id);
-      const detail=card.querySelector(".ib-motorcycle-detail");
-      if(detail)card.querySelector(".ib-cat").onchange=event=>{
-        detail.hidden=event.target.value!=="c_motorcycle";
+      const details=card.querySelectorAll("[data-expense-category]");
+      if(details.length)card.querySelector(".ib-cat").onchange=event=>{
+        details.forEach(detail=>detail.hidden=event.target.value!==detail.dataset.expenseCategory);
       };
       card.querySelector(".ib-add").onclick=()=>inboxRegister(it,card,w);
       card.querySelector(".ib-skip").onclick=()=>inboxDelete(it,card,w);
@@ -1291,14 +1365,15 @@ async function inboxRegister(it,card,w){
   }
   const cat=card.querySelector(".ib-cat").value;
   const acct=card.querySelector(".ib-acct").value;
-  const motorcycleType=card.querySelector(".ib-motorcycle-type")?.value;
+  const detailGroup=it.type!=="income"?expenseDetailGroup(cat):null;
+  const detailType=detailGroup?card.querySelector(`[data-expense-category="${cat}"] .ib-expense-type`)?.value:null;
   // 취소 알림은 loadInbox에서 자동 정리되며, 일반 입금만 수입으로 등록
   S.transactions.push({
     id:uid(),
     type:it.type==="income"?"income":"expense",
     amount:it.amount,
     category:cat,
-    ...(it.type!=="income"&&cat==="c_motorcycle"?{motorcycleExpenseType:validMotorcycleExpenseType(motorcycleType)?motorcycleType:guessMotorcycleExpenseType(String(it.merchant||"")+" "+String(it.raw||""))}:{}),
+    ...(detailGroup?{[detailGroup.field]:validExpenseDetailType(cat,detailType)?detailType:guessExpenseDetailType(cat,inboxExpenseText(it))}:{}),
     account:acct,
     toAccount:null,
     date:it.date,
@@ -1460,36 +1535,54 @@ function drawDonut(donutSel,legSel,byCat,total,centerLabel){
   }
 }
 
-function categoryExpenseTransactions(categoryId,date=cur,motorcycleFilter="all"){
+function categoryExpenseTransactions(categoryId,date=cur,detailFilter="all"){
+  const hasFilter=validExpenseDetailType(categoryId,detailFilter);
   return S.transactions
     .filter(t=>t.type==="expense"&&t.category===categoryId&&inMonth(t,date)&&
-      (categoryId!=="c_motorcycle"||!validMotorcycleExpenseType(motorcycleFilter)||motorcycleExpenseKind(t)===motorcycleFilter))
+      (!hasFilter||expenseDetailKind(t)===detailFilter))
     .slice().sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
 }
-function openCategoryExpenseSheet(categoryId,motorcycleFilter="all"){
+function categoryExpenseDetailTotals(categoryId,txs){
+  const group=expenseDetailGroup(categoryId);
+  const totals=Object.fromEntries((group?.types||[]).map(type=>[type.id,0]));
+  totals.all=0;
+  for(const tx of txs){
+    if(tx.type!=="expense"||tx.category!==categoryId)continue;
+    const amount=Number(tx.amount||0),kind=expenseDetailKind(tx);
+    totals.all+=amount;
+    if(kind&&Object.hasOwn(totals,kind))totals[kind]+=amount;
+  }
+  return totals;
+}
+function openCategoryExpenseSheet(categoryId,detailFilter="all"){
   const category=S.categories.expense.find(c=>c.id===categoryId);
   if(!category)return;
-  const isMotorcycle=categoryId==="c_motorcycle";
-  const filter=isMotorcycle&&validMotorcycleExpenseType(motorcycleFilter)?motorcycleFilter:"all";
-  const txs=categoryExpenseTransactions(categoryId,cur,filter);
+  const group=expenseDetailGroup(categoryId),isTransport=categoryId==="c_trans";
+  const filter=validExpenseDetailType(categoryId,detailFilter)?detailFilter:"all";
+  const allTxs=categoryExpenseTransactions(categoryId);
+  const txs=filter==="all"?allTxs:allTxs.filter(tx=>expenseDetailKind(tx)===filter);
   const total=txs.reduce((sum,t)=>sum+Number(t.amount||0),0);
-  $("#categoryDetailTitle").textContent=isMotorcycle?category.icon+" 오토바이 지출"+(filter!=="all"?" · "+motorcycleExpenseName(filter):""):category.icon+" "+category.name+" 지출";
+  $("#categoryDetailTitle").textContent=category.icon+" "+(group?.title||category.name+" 지출")+(filter!=="all"?" · "+expenseDetailName(categoryId,filter):"");
   $("#categoryDetailPeriod").textContent=cur.getFullYear()+"년 "+(cur.getMonth()+1)+"월";
   $("#categoryDetailCount").textContent=txs.length+"건";
   $("#categoryDetailTotal").textContent="-"+won(total);
 
   const filters=$("#categoryDetailFilters");
-  filters.hidden=!isMotorcycle;
-  if(isMotorcycle){
-    filters.innerHTML=[{id:"all",name:"전체"},...MOTORCYCLE_EXPENSE_TYPES].map(type=>
-      `<button type="button" class="chip${filter===type.id?" on":""}" data-moto-filter="${type.id}" aria-pressed="${filter===type.id}">${type.name}</button>`).join("");
-    filters.querySelectorAll("[data-moto-filter]").forEach(button=>button.onclick=()=>
-      openCategoryExpenseSheet(categoryId,button.dataset.motoFilter));
+  filters.hidden=!group;
+  filters.classList.toggle("detail-amount-grid",isTransport);
+  if(group){
+    const totals=categoryExpenseDetailTotals(categoryId,allTxs);
+    const types=[{id:"all",name:"전체",icon:""},...group.types];
+    filters.innerHTML=types.map(type=>isTransport?
+      `<button type="button" class="${filter===type.id?"on":""}" data-expense-filter="${type.id}" aria-pressed="${filter===type.id}"><span>${type.icon?type.icon+" ":""}${type.name}</span><b>${won(totals[type.id])}</b></button>`:
+      `<button type="button" class="chip${filter===type.id?" on":""}" data-expense-filter="${type.id}" aria-pressed="${filter===type.id}">${type.name}</button>`).join("");
+    filters.querySelectorAll("[data-expense-filter]").forEach(button=>button.onclick=()=>
+      openCategoryExpenseSheet(categoryId,button.dataset.expenseFilter));
   }else filters.innerHTML="";
 
   const list=$("#categoryDetailList");
   if(!txs.length){
-    list.innerHTML=`<div class="empty"><div class="ei">◍</div><div class="em">이 달 지출 내역이 없습니다</div></div>`;
+    list.innerHTML=`<div class="empty"><div class="ei">◍</div><div class="em">${filter==="all"?"이 달 지출 내역이 없습니다":"이 세부항목의 지출 내역이 없습니다"}</div></div>`;
   }else{
     const byDay={};
     for(const tx of txs)(byDay[tx.date]=byDay[tx.date]||[]).push(tx);
@@ -1505,10 +1598,11 @@ function openCategoryExpenseSheet(categoryId,motorcycleFilter="all"){
       for(const tx of items){
         const account=acctById(tx.account);
         const memo=transactionMemoDisplay(tx),time=items.length>1?transactionTime(tx):"";
+        const detailLabel=expenseDetailLabel(tx);
         html+=`<div class="tx" data-category-tx="${tx.id}">
           <div class="cico" style="background:${category.color}22">${category.icon}</div>
-          <div class="info"><div class="titleline"><div class="cat">${esc(memo||(isMotorcycle?motorcycleExpenseName(motorcycleExpenseKind(tx)):category.name+" 지출"))}</div>${time?`<span class="time">${time}</span>`:""}</div>
-          <div class="meta">${esc(account.name)}${isMotorcycle?" · "+motorcycleExpenseName(motorcycleExpenseKind(tx)):""}</div></div>
+          <div class="info"><div class="titleline"><div class="cat">${esc(memo||detailLabel||category.name+" 지출")}</div>${time?`<span class="time">${time}</span>`:""}</div>
+          <div class="meta">${esc(account.name)}${detailLabel?" · "+esc(detailLabel):""}</div></div>
           <div class="amt neg">-${won(tx.amount)}</div></div>`;
       }
       html+=`</div>`;
@@ -1598,7 +1692,7 @@ function renderTx(){
       }else{
         const c=catById(t.category),a=acctById(t.account);
         const sign=t.type==="income"?"+":"-";
-        const subcategory=isMotorcycleExpense(t)?" · "+motorcycleExpenseName(motorcycleExpenseKind(t)):"";
+        const detailLabel=expenseDetailLabel(t),subcategory=detailLabel?" · "+detailLabel:"";
         html+=`<div class="tx" data-tx="${t.id}">
           <div class="cico" style="background:${c.color}22">${c.icon}</div>
           <div class="info"><div class="titleline"><div class="cat">${esc(c.name+subcategory)}</div>${time?`<span class="time">${time}</span>`:""}</div>
@@ -1706,7 +1800,7 @@ function renderSettings(){
 }
 
 /* ================= SHEETS ================= */
-let curType="expense",curCat=null,curMotorcycleExpenseType=null;
+let curType="expense",curCat=null,curExpenseDetailType=null;
 function openTxSheet(id){
   const del=$("#deleteTx");
   let editTx=null;
@@ -1721,7 +1815,8 @@ function openTxSheet(id){
     curCat=t.category||null;
     $("#dateInput").value=t.date;
     $("#memoInput").value=t.memo||"";
-    curMotorcycleExpenseType=isMotorcycleExpense(t)&&validMotorcycleExpenseType(t.motorcycleExpenseType)?t.motorcycleExpenseType:null;
+    const group=curType==="expense"?expenseDetailGroup(curCat):null;
+    curExpenseDetailType=group&&validExpenseDetailType(curCat,t[group.field])?t[group.field]:null;
     del.style.display="";
   }else{
     $("#sheetTitle").textContent="거래 입력";
@@ -1738,7 +1833,7 @@ function openTxSheet(id){
   if(!id)setTimeout(()=>$("#amtInput").focus(),300);
 }
 function setType(t){
-  curType=t;curCat=null;curMotorcycleExpenseType=null;
+  curType=t;curCat=null;curExpenseDetailType=null;
   $$("#typeSeg button").forEach(b=>{
     b.className=b.dataset.t===t?({expense:"on-ex",income:"on-in",transfer:"on-tr"}[t]):"";
   });
@@ -1749,34 +1844,36 @@ function setType(t){
   fillCatPick();
 }
 function fillCatPick(){
-  if(curType==="transfer"){renderMotorcycleExpensePick();return;}
+  if(curType==="transfer"){renderExpenseDetailPick();return;}
   const cats=S.categories[curType];
   $("#catPick").innerHTML=cats.map(c=>
     `<button data-cat="${c.id}" class="${curCat===c.id?"on":""}">
       <span class="ce">${c.icon}</span><span class="cn">${c.name}</span></button>`).join("");
   $$("#catPick button").forEach(b=>b.onclick=()=>{
-    if(curCat!==b.dataset.cat)curMotorcycleExpenseType=null;
+    if(curCat!==b.dataset.cat)curExpenseDetailType=null;
     curCat=b.dataset.cat;fillCatPick();});
-  renderMotorcycleExpensePick();
+  renderExpenseDetailPick();
 }
-function selectedMotorcycleExpenseType(){
-  return validMotorcycleExpenseType(curMotorcycleExpenseType)?curMotorcycleExpenseType:
-    guessMotorcycleExpenseType($("#memoInput").value);
+function selectedExpenseDetailType(){
+  return validExpenseDetailType(curCat,curExpenseDetailType)?curExpenseDetailType:
+    guessExpenseDetailType(curCat,$("#memoInput").value);
 }
-function renderMotorcycleExpensePick(){
-  const field=$("#motorcycleExpenseField");
-  const active=curType==="expense"&&curCat==="c_motorcycle";
-  field.hidden=!active;
-  if(!active)return;
-  const selected=selectedMotorcycleExpenseType();
-  $("#motorcycleExpensePick").innerHTML=MOTORCYCLE_EXPENSE_TYPES.map(type=>
-    `<button type="button" data-moto-type="${type.id}" class="${selected===type.id?"on":""}" aria-pressed="${selected===type.id}">${type.icon} ${type.name}</button>`).join("");
-  $$("#motorcycleExpensePick button").forEach(button=>button.onclick=()=>{
-    curMotorcycleExpenseType=button.dataset.motoType;renderMotorcycleExpensePick();
+function renderExpenseDetailPick(){
+  const field=$("#expenseDetailField"),group=curType==="expense"?expenseDetailGroup(curCat):null;
+  field.hidden=!group;
+  if(!group)return;
+  $("#expenseDetailLabel").textContent=group.title+" 세부내역";
+  $("#expenseDetailHint").textContent=group.hint;
+  const selected=selectedExpenseDetailType(),pick=$("#expenseDetailPick");
+  pick.classList.toggle("transport-type-pick",curCat==="c_trans");
+  pick.innerHTML=group.types.map(type=>
+    `<button type="button" data-expense-type="${type.id}" class="${selected===type.id?"on":""}" aria-pressed="${selected===type.id}">${type.icon} ${type.name}</button>`).join("");
+  pick.querySelectorAll("button").forEach(button=>button.onclick=()=>{
+    curExpenseDetailType=button.dataset.expenseType;renderExpenseDetailPick();
   });
 }
 $("#memoInput").addEventListener("input",()=>{
-  if(!curMotorcycleExpenseType&&curType==="expense"&&curCat==="c_motorcycle")renderMotorcycleExpensePick();
+  if(!curExpenseDetailType&&curType==="expense"&&expenseDetailGroup(curCat))renderExpenseDetailPick();
 });
 function fillAcctSelects(selectedAccount,selectedToAccount){
   const opts=S.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("");
@@ -1811,10 +1908,11 @@ $("#saveTx").onclick=()=>{
     toast("같은 계좌로는 이체할 수 없습니다");return;}
   const id=$("#editId").value;
   const updatedAt=Date.now();
+  const detailGroup=curType==="expense"?expenseDetailGroup(curCat):null;
   const tx={
     id:id||uid(),type:curType,amount:amt,
     category:curType==="transfer"?null:curCat,
-    ...(curType==="expense"&&curCat==="c_motorcycle"?{motorcycleExpenseType:selectedMotorcycleExpenseType()}:{}),
+    ...(detailGroup?{[detailGroup.field]:selectedExpenseDetailType()}:{}),
     account:$("#acctSelect").value,
     toAccount:curType==="transfer"?$("#toAcctSelect").value:null,
     date:$("#dateInput").value,
@@ -1825,7 +1923,9 @@ $("#saveTx").onclick=()=>{
     const i=S.transactions.findIndex(x=>x.id===id);
     if(i<0){toast("원래 기록을 찾을 수 없습니다");return;}
     const merged={...S.transactions[i],...tx};
-    if(!isMotorcycleExpense(merged))delete merged.motorcycleExpenseType;
+    for(const group of Object.values(EXPENSE_DETAIL_GROUPS)){
+      if(group!==detailGroup)delete merged[group.field];
+    }
     S.transactions[i]=merged;
   }
   else S.transactions.push(tx);
