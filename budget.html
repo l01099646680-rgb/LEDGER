@@ -130,6 +130,55 @@ button.moto-total:hover,button.moto-total:focus-visible{background:var(--surface
   .moto-breakdown button{padding:9px 7px}
 }
 
+/* Monthly recurring expense schedule */
+.recurring-summary{display:grid;grid-template-columns:1.05fr 1fr;gap:12px;
+  padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:4px}
+.recurring-summary>*{min-width:0}
+.recurring-summary span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.recurring-summary b{display:block;font-family:var(--mono);font-size:20px;font-weight:600;
+  overflow-wrap:anywhere;letter-spacing:-.035em;line-height:1.3}
+.recurring-summary .recurring-remaining{color:var(--amber)}
+.recurring-caption{font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 3px}
+.recurring-list{display:flex;flex-direction:column}
+.recurring-row{display:grid;grid-template-columns:51px minmax(0,1fr);gap:10px;
+  padding:13px 0;border-bottom:1px solid var(--line);align-items:start}
+.recurring-row:last-child{border-bottom:none}
+.recurring-day{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:47px;padding:5px 2px;background:var(--surface2);border:1px solid var(--line);
+  border-radius:9px;font-size:12px;color:var(--amber);font-weight:600}
+.recurring-day small{color:var(--muted);font-size:10px;font-weight:400}
+.recurring-entry{min-width:0}
+.recurring-entry-top{display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+.recurring-name{font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.recurring-value{font-family:var(--mono);font-weight:600;font-size:14px;white-space:nowrap;color:var(--text)}
+.recurring-meta{font-size:12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere;margin-top:3px}
+.recurring-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:9px}
+.recurring-actions button{min-height:36px;padding:6px 11px;border:1px solid var(--line);
+  background:var(--surface2);border-radius:8px;font-size:13px;font-weight:500}
+.recurring-actions button.recurring-confirmed{color:var(--income);border-color:var(--income)}
+.recurring-status{font-size:11px;color:var(--muted);margin-left:5px}
+.recurring-status.confirmed{color:var(--income)}
+.recurring-empty{padding:16px 0;text-align:center;color:var(--muted);font-size:13px;line-height:1.65}
+.recurring-sheet-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.recurring-sheet-title h3{margin:0}
+.recurring-sheet-title .mini{flex-shrink:0}
+.recurring-tools{display:flex;gap:8px;margin:13px 0}
+.recurring-tools button{flex:1;min-width:0;margin:0;padding:12px 8px;font-size:14px}
+.recurring-suggestions{border:1px solid var(--line2);border-radius:10px;padding:12px;margin:10px 0 6px}
+.recurring-suggestions[hidden]{display:none}
+.recurring-suggestions h4{font-size:14px;font-weight:600}
+.recurring-suggestion-records{font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.65;margin-top:5px;overflow-wrap:anywhere}
+.recurring-variable{display:flex;align-items:center;gap:8px;margin:2px 0 15px;font-size:13px;color:var(--muted)}
+.recurring-variable input{width:17px;height:17px;accent-color:var(--amber)}
+.recurring-form-note{color:var(--muted);font-size:12px;line-height:1.65;margin:0 0 14px}
+@media(max-width:520px){
+  #recurringSummaryCard{padding:13px}
+  .recurring-summary b{font-size:18px}
+  .recurring-row{grid-template-columns:45px minmax(0,1fr);gap:8px}
+  .recurring-value{font-size:13px}
+  .recurring-entry-top{flex-wrap:wrap;gap:2px 8px}
+}
+
 /* month switcher */
 .monthbar{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:16px}
 .monthbar button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);
@@ -394,6 +443,14 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
       </div>
     </div>
 
+    <div class="section-h"><span class="t">고정지출 예정표</span><span class="rule"></span></div>
+    <div class="card" id="recurringSummaryCard">
+      <div id="recurringDashboardSummary"></div>
+      <div class="recurring-list" id="recurringDashboardList"></div>
+      <button type="button" class="btn ghost" id="openRecurring">고정지출 일정 관리</button>
+      <div class="recurring-caption">실제 지출과 별도로 매달 출금일을 관리합니다.</div>
+    </div>
+
     <div class="section-h"><span class="t">오토바이 수익</span><span class="rule"></span></div>
     <div class="card moto-card" id="motorcycleSummary">
       <div class="moto-main">
@@ -592,6 +649,55 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
   <div class="category-detail-hint">내역을 누르면 수정할 수 있습니다.</div>
 </div>
 
+<!-- Monthly recurring expense schedule -->
+<div class="sheet" id="recurringSheet" aria-labelledby="recurringTitle">
+  <div class="handle"></div>
+  <div class="recurring-sheet-title"><h3 id="recurringTitle">고정지출 예정표</h3><button type="button" class="mini" id="closeRecurring">닫기</button></div>
+  <div class="monthbar">
+    <button type="button" id="prevRecurringMonth" aria-label="고정지출 이전 달">‹</button>
+    <div class="m mono" id="recurringMonth"></div>
+    <button type="button" id="nextRecurringMonth" aria-label="고정지출 다음 달">›</button>
+  </div>
+  <div id="recurringMonthSummary"></div>
+  <div class="recurring-tools">
+    <button type="button" class="btn" id="addRecurring">+ 항목 추가</button>
+    <button type="button" class="btn ghost" id="showRecurringSuggestions" aria-expanded="false" aria-controls="recurringSuggestions">반복 기록 추천</button>
+  </div>
+  <div class="recurring-suggestions" id="recurringSuggestions" hidden>
+    <h4>최근 6개월 반복 지출 후보</h4>
+    <p class="recurring-caption">여러 달에 걸쳐 같은 항목으로 기록된 내역입니다. 실제 출금일과 금액을 확인한 후 추가하세요.</p>
+    <div class="recurring-list" id="recurringSuggestionList"></div>
+  </div>
+  <div class="recurring-list" id="recurringMonthList"></div>
+  <p class="recurring-caption">납부 확인은 일정에만 표시되며, 지출이 자동으로 기록되거나 계좌에서 차감되지 않습니다.</p>
+</div>
+
+<!-- Recurring expense edit sheet -->
+<div class="sheet" id="recurringEditSheet" aria-labelledby="recurringEditTitle">
+  <div class="handle"></div>
+  <div class="recurring-sheet-title"><h3 id="recurringEditTitle">고정지출 추가</h3><button type="button" class="mini" id="backToRecurring">목록</button></div>
+  <p class="recurring-form-note" id="recurringEditNote">매달 반복되는 출금 일정을 등록하세요. 실제 거래 기록에는 영향을 주지 않습니다.</p>
+  <div class="field">
+    <label for="recurringName">항목명</label>
+    <input type="text" class="inp" id="recurringName" maxlength="80" placeholder="예: 통신비, 대출 상환, 구독료">
+  </div>
+  <div class="row2">
+    <div class="field"><label for="recurringDay">매월 출금일</label><select class="inp" id="recurringDay"></select></div>
+    <div class="field"><label for="recurringAmount">예상 금액 (원)</label><input type="text" inputmode="numeric" class="inp mono" id="recurringAmount" placeholder="미정" style="text-align:right"></div>
+  </div>
+  <label class="recurring-variable"><input type="checkbox" id="recurringVariable"> 매달 금액이 달라질 수 있음</label>
+  <div class="row2">
+    <div class="field"><label for="recurringAccount">결제 계좌</label><select class="inp" id="recurringAccount"></select></div>
+    <div class="field"><label for="recurringCategory">카테고리</label><select class="inp" id="recurringCategory"></select></div>
+  </div>
+  <div class="field"><label for="recurringStartMonth">적용 시작 월</label><input type="month" class="inp" id="recurringStartMonth" placeholder="YYYY-MM"></div>
+  <p class="recurring-form-note">말일과 29~31일은 해당 월의 마지막 날짜를 고려해 표시됩니다.</p>
+  <div class="btnrow">
+    <button type="button" class="btn ghost danger" id="deleteRecurring" hidden style="flex:0 0 90px">삭제</button>
+    <button type="button" class="btn" id="saveRecurring">일정 저장</button>
+  </div>
+</div>
+
 <!-- Account sheet -->
 <div class="sheet" id="acctSheet">
   <div class="handle"></div>
@@ -694,6 +800,9 @@ function defaultState(){
     budgets:{},
     deletedTransactions:{},
     deletedAccounts:{},
+    recurringExpenses:[],
+    recurringExpenseChecks:[],
+    deletedRecurringExpenses:{},
     schemaVersion:2
   };
 }
@@ -732,6 +841,42 @@ function normalizeDeletedMap(value){
   }
   return result;
 }
+function validRecurringMonth(value){
+  return typeof value==="string"&&/^\d{4}-(0[1-9]|1[0-2])$/.test(value)&&Number(value.slice(0,4))>=1900;
+}
+function validRecurringId(value){
+  return typeof value==="string"&&/^[a-zA-Z0-9_.-]{1,80}$/.test(value)&&!Object.hasOwn(Object.prototype,value);
+}
+function normalizeRecurringDay(value){
+  if(value==="last")return "last";
+  if(typeof value!=="number"&&(typeof value!=="string"||!/^\d{1,2}$/.test(value)))return null;
+  const day=Number(value);
+  return Number.isInteger(day)&&day>=1&&day<=31?day:null;
+}
+function normalizeRecurringAmount(value){
+  if(typeof value!=="number"&&(typeof value!=="string"||!/^\d+$/.test(value)))return null;
+  const amount=Number(value);
+  return Number.isSafeInteger(amount)&&amount>=0?amount:null;
+}
+function normalizeRecurringExpense(value){
+  if(!value||!validRecurringId(value.id))return null;
+  const name=typeof value.name==="string"?value.name.trim().slice(0,80):"";
+  if(!name)return null;
+  return {
+    id:value.id,name,day:normalizeRecurringDay(value.day),amount:normalizeRecurringAmount(value.amount),
+    variable:value.variable===true,account:typeof value.account==="string"?value.account:"",
+    category:typeof value.category==="string"?value.category:"",
+    startMonth:validRecurringMonth(value.startMonth)?value.startMonth:"",
+    matchKey:typeof value.matchKey==="string"?value.matchKey.slice(0,512):"",
+    updatedAt:itemUpdatedAt(value)
+  };
+}
+function recurringCheckId(ruleId,month){return ruleId+":"+month;}
+function normalizeRecurringCheck(value){
+  if(!value||!validRecurringId(value.ruleId)||!validRecurringMonth(value.month))return null;
+  return {id:recurringCheckId(value.ruleId,value.month),ruleId:value.ruleId,month:value.month,
+    checked:value.checked===true,updatedAt:itemUpdatedAt(value)};
+}
 function ensureLedgerState(data){
   const d=data&&typeof data==="object"?data:defaultState();
   d.accounts=Array.isArray(d.accounts)?d.accounts:defaultState().accounts;
@@ -739,6 +884,12 @@ function ensureLedgerState(data){
   d.budgets=d.budgets&&typeof d.budgets==="object"?d.budgets:{};
   d.deletedTransactions=normalizeDeletedMap(d.deletedTransactions);
   d.deletedAccounts=normalizeDeletedMap(d.deletedAccounts);
+  d.deletedRecurringExpenses=normalizeDeletedMap(d.deletedRecurringExpenses);
+  const recurring=(Array.isArray(d.recurringExpenses)?d.recurringExpenses:[]).map(normalizeRecurringExpense).filter(Boolean);
+  d.recurringExpenses=mergeItemLists(recurring,[],d.deletedRecurringExpenses,0,0);
+  const checks=(Array.isArray(d.recurringExpenseChecks)?d.recurringExpenseChecks:[]).map(normalizeRecurringCheck).filter(Boolean);
+  d.recurringExpenseChecks=mergeItemLists(checks,[],{},0,0).filter(check=>
+    !(Number(d.deletedRecurringExpenses[check.ruleId])>=check.updatedAt&&Number(d.deletedRecurringExpenses[check.ruleId])>0));
   d.schemaVersion=2;
   return ensureDefaultCategories(d);
 }
@@ -796,12 +947,17 @@ function mergeLedgerStates(localState,remoteState,localStateTs=0,remoteStateTs=0
   const deletedTransactions=mergeDeletedMaps(
     local.deletedTransactions,remote.deletedTransactions);
   const deletedAccounts=mergeDeletedMaps(local.deletedAccounts,remote.deletedAccounts);
+  const deletedRecurringExpenses=mergeDeletedMaps(local.deletedRecurringExpenses,remote.deletedRecurringExpenses);
   base.transactions=mergeItemLists(local.transactions,remote.transactions,
     deletedTransactions,localTs,remoteTs);
   base.accounts=mergeItemLists(local.accounts,remote.accounts,
     deletedAccounts,localTs,remoteTs);
+  base.recurringExpenses=mergeItemLists(local.recurringExpenses,remote.recurringExpenses,
+    deletedRecurringExpenses,localTs,remoteTs);
+  base.recurringExpenseChecks=mergeItemLists(local.recurringExpenseChecks,remote.recurringExpenseChecks,{},localTs,remoteTs);
   base.deletedTransactions=deletedTransactions;
   base.deletedAccounts=deletedAccounts;
+  base.deletedRecurringExpenses=deletedRecurringExpenses;
   base.schemaVersion=2;
   return ensureLedgerState(base);
 }
@@ -1144,6 +1300,89 @@ function inboxRawFingerprint(it){
 function isGenericInboxMerchant(value){
   const merchant=normalizeInboxText(value);
   return !merchant||/^(미상|알수없음|출금|입금|이체|송금|결제|카드결제|체크카드|국민카드|kb국민|국민은행|kb국민은행|nh농협|농협은행)$/.test(merchant);
+}
+
+/* ---------- recurring expense dates and suggestions (not transactions) ---------- */
+function recurringMonthDays(month){
+  if(!validRecurringMonth(month))return 0;
+  return new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate();
+}
+function recurringDueDay(day,month){
+  const normalized=normalizeRecurringDay(day),days=recurringMonthDays(month);
+  if(normalized===null||!days)return null;
+  return normalized==="last"?days:Math.min(normalized,days);
+}
+function localDateString(date){return ym(date)+"-"+String(date.getDate()).padStart(2,"0");}
+function validRecurringRecordDate(date){
+  if(typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date))return false;
+  const day=Number(date.slice(8));
+  return day>=1&&day<=recurringMonthDays(date.slice(0,7));
+}
+function recurringSchedule(state,month){
+  const confirmed=new Set(state.recurringExpenseChecks.filter(check=>check.month===month&&check.checked).map(check=>check.ruleId));
+  const rows=state.recurringExpenses
+    .filter(plan=>!plan.startMonth||plan.startMonth<=month)
+    .map(plan=>({plan,dueDay:recurringDueDay(plan.day,month),checked:confirmed.has(plan.id)}))
+    .sort((a,b)=>(a.dueDay??32)-(b.dueDay??32)||a.plan.name.localeCompare(b.plan.name,"ko-KR"));
+  const summary={rows,total:0,remaining:0,unknown:0,remainingUnknown:0,confirmed:0,variable:false,remainingVariable:false};
+  for(const row of rows){
+    const {amount,variable}=row.plan;
+    if(row.checked)summary.confirmed++;
+    if(amount===null){summary.unknown++;if(!row.checked)summary.remainingUnknown++;continue;}
+    summary.total+=amount;
+    if(variable)summary.variable=true;
+    if(!row.checked){summary.remaining+=amount;if(variable)summary.remainingVariable=true;}
+  }
+  return summary;
+}
+function recurringCleanName(value){
+  return String(value||"").normalize("NFKC")
+    .replace(/(^|\s)(?:20\d{2}\s*년\s*)?(?:0?[1-9]|1[0-2])\s*월(?:분|치)?(?=\s|$)/g,"$1")
+    .replace(/\s+/g," ").trim();
+}
+function recurringNameKey(value){return normalizeInboxText(recurringCleanName(value));}
+function recurringMatchKey(name,account,category){return JSON.stringify([recurringNameKey(name),account||"",category||""]);}
+function recurringCandidateDay(records){
+  const days=records.map(record=>Number(record.date.slice(8)));
+  if(records.every((record,i)=>days[i]===recurringMonthDays(record.date.slice(0,7))))return "last";
+  const max=Math.max(...days),min=Math.min(...days);
+  if(records.every((record,i)=>days[i]===recurringDueDay(max,record.date.slice(0,7))))return max;
+  // 주말 등으로 날짜가 조금씩 다르면 최근 기록의 날짜를 후보로만 제시
+  return max-min<=5?days[days.length-1]:null;
+}
+function recurringSuggestions(state,today=new Date()){
+  const firstMonth=ym(new Date(today.getFullYear(),today.getMonth()-5,1));
+  const recentMonth=ym(new Date(today.getFullYear(),today.getMonth()-2,1));
+  const asOf=localDateString(today),groups=new Map();
+  for(const tx of state.transactions){
+    if(tx.type!=="expense"||!validRecurringRecordDate(tx.date)||tx.date.slice(0,7)<firstMonth||tx.date>asOf)continue;
+    const amount=normalizeRecurringAmount(tx.amount);
+    if(amount===null||amount<=0)continue;
+    const name=recurringCleanName(cleanInboxMerchant(transactionMemoDisplay(tx)));
+    const keyName=recurringNameKey(name);
+    if(keyName.length<2||name.length>80||isGenericInboxMerchant(name)||
+      /^(농협|국민|nh|카드|자동이체|정기결제|승인|납부|이용대금|카드대금)$/.test(keyName)||/취소|환불|반환/.test(name))continue;
+    const fixedCategory=["c_home","c_subscription","c_loan","c_insure"].includes(tx.category);
+    const fixedMemo=/월세|임대료|관리비|전기(?:료|요금)|가스(?:료|요금|비)|수도(?:료|요금|비)|통신(?:비|요금|료)|휴대폰(?:요금|비)|인터넷(?:요금|비)|보험|대출|원리금|신복위|신용회복|구독|멤버십|정기(?:결제|요금|회비)|월회비|월납/.test(keyName);
+    if(!fixedCategory&&!fixedMemo&&!(tx.category==="c_trans"&&expenseDetailKind(tx)==="insurance"))continue;
+    const account=typeof tx.account==="string"?tx.account:"",category=typeof tx.category==="string"?tx.category:"";
+    const key=recurringMatchKey(name,account,category);
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push({name,date:tx.date,amount,account,category});
+  }
+  const suggestions=[];
+  for(const [matchKey,records] of groups){
+    records.sort((a,b)=>a.date.localeCompare(b.date));
+    const months=new Set(records.map(record=>record.date.slice(0,7))),latest=records[records.length-1];
+    // 같은 달에 여러 번 결제한 항목은 월 1회 고정지출이라고 단정하지 않음
+    if(months.size<2||months.size!==records.length||latest.date.slice(0,7)<recentMonth)continue;
+    if(state.recurringExpenses.some(plan=>plan.matchKey===matchKey||
+      (recurringNameKey(plan.name)===recurringNameKey(latest.name)&&
+       (!plan.account||plan.account===latest.account)&&(!plan.category||plan.category===latest.category))))continue;
+    suggestions.push({name:latest.name,account:latest.account,category:latest.category,matchKey,
+      day:recurringCandidateDay(records),amount:latest.amount,variable:records.some(record=>record.amount!==latest.amount),records});
+  }
+  return suggestions.sort((a,b)=>(recurringDueDay(a.day,ym(today))??32)-(recurringDueDay(b.day,ym(today))??32)||a.name.localeCompare(b.name,"ko-KR"));
 }
 function sameInboxTransaction(a,b){
   if(String(a.id)===String(b.id))return true;
@@ -1489,10 +1728,164 @@ function renderDash(){
   $$("#motorcycleSummary [data-moto-detail]").forEach(button=>button.onclick=()=>
     openCategoryExpenseSheet("c_motorcycle",button.dataset.motoDetail));
 
+  renderRecurringDashboard();
   drawDonut("#donut","#legend",m.byCat,m.expense,"지출");
   drawBars();
   renderBudgetMini(m);
 }
+
+/* ----- monthly recurring expense schedule ----- */
+let recurringSuggestionsVisible=false,recurringEditingId="",recurringEditingAt=0,recurringEditingKey="";
+function recurringSummaryHtml(summary){
+  const {rows,total,remaining,unknown,remainingUnknown,confirmed,variable,remainingVariable}=summary;
+  const amountText=(amount,isVariable,missing,count)=>missing>0&&missing===count?"미정":(isVariable?"약 ":"")+won(amount);
+  return `<div class="recurring-summary">
+    <div><span>월 예정 합계</span><b>${amountText(total,variable,unknown,rows.length)}</b></div>
+    <div><span>납부 미확인액</span><b class="recurring-remaining">${amountText(remaining,remainingVariable,remainingUnknown,rows.length-confirmed)}</b></div>
+  </div><p class="recurring-caption">일정 ${rows.length}건 · 납부 확인 ${confirmed}건${unknown?` · 금액 미정 ${unknown}건은 합계 제외`:""}</p>`;
+}
+function recurringAmountText(plan){return plan.amount===null?"금액 미정":(plan.variable?"약 ":"")+won(plan.amount);}
+function recurringAccountCategory(plan){
+  const account=plan.account?(S.accounts.find(a=>a.id===plan.account)?.name||"계좌 확인 필요"):"계좌 미지정";
+  const category=plan.category?(S.categories.expense.find(c=>c.id===plan.category)?.name||"카테고리 확인 필요"):"카테고리 미지정";
+  return esc(String(account))+" · "+esc(String(category));
+}
+function recurringRowHtml(row,{compact=false,future=false}={}){
+  const {plan,dueDay,checked}=row;
+  const dayLabel=dueDay===null?"미정":dueDay+"일";
+  const dayDetail=plan.day==="last"?"말일":dueDay===null?"출금일":dueDay!==plan.day?plan.day+"일 기준":"매월";
+  const name=esc(plan.name),id=esc(plan.id);
+  return `<div class="recurring-row">
+    <div class="recurring-day"><span>${dayLabel}</span><small>${dayDetail}</small></div>
+    <div class="recurring-entry">
+      <div class="recurring-entry-top"><span class="recurring-name">${name}${compact&&checked?'<span class="recurring-status confirmed">✓ 확인</span>':""}</span><span class="recurring-value">${recurringAmountText(plan)}</span></div>
+      <div class="recurring-meta">${recurringAccountCategory(plan)}${future?` · ${plan.startMonth}부터`:""}</div>
+      ${compact?"":`<div class="recurring-actions">
+        ${future?"":`<button type="button" data-recurring-check="${id}" aria-label="${name} ${checked?"납부 확인 취소":"납부 확인"}" aria-pressed="${checked}" class="${checked?"recurring-confirmed":""}">${checked?"✓ 확인 취소":"납부 확인"}</button>`}
+        <button type="button" data-recurring-edit="${id}" aria-label="${name} 일정 수정">수정</button>
+      </div>`}
+    </div></div>`;
+}
+function renderRecurringDashboard(){
+  const summary=recurringSchedule(S,ym(cur));
+  $("#recurringDashboardSummary").innerHTML=summary.rows.length?recurringSummaryHtml(summary):"";
+  $("#recurringDashboardList").innerHTML=summary.rows.length?
+    summary.rows.slice(0,4).map(row=>recurringRowHtml(row,{compact:true})).join("")+
+      (summary.rows.length>4?`<p class="recurring-caption">외 ${summary.rows.length-4}건 · 아래에서 전체 일정을 확인하세요.</p>`:""):
+    `<div class="recurring-empty">이 달에 등록된 고정지출 일정이 없습니다.<br>출금일을 추가하거나 반복 기록을 추천받으세요.</div>`;
+  if(openSheetSel==="#recurringSheet")renderRecurringMonth();
+}
+function renderRecurringMonth(){
+  const month=ym(cur),summary=recurringSchedule(S,month);
+  $("#recurringMonth").textContent=cur.getFullYear()+" · "+String(cur.getMonth()+1).padStart(2,"0");
+  $("#recurringMonthSummary").innerHTML=recurringSummaryHtml(summary);
+  const list=$("#recurringMonthList"),future=S.recurringExpenses.filter(plan=>plan.startMonth&&plan.startMonth>month)
+    .sort((a,b)=>a.startMonth.localeCompare(b.startMonth)||(recurringDueDay(a.day,a.startMonth)??32)-(recurringDueDay(b.day,b.startMonth)??32));
+  list.innerHTML=(summary.rows.length?summary.rows.map(row=>recurringRowHtml(row)).join(""):
+    '<div class="recurring-empty">아직 이 달의 일정이 없습니다.</div>')+
+    (future.length?`<p class="recurring-caption">다른 달에 시작하는 일정 ${future.length}건</p>`+
+      future.map(plan=>recurringRowHtml({plan,dueDay:recurringDueDay(plan.day,plan.startMonth),checked:false},{future:true})).join(""):"");
+  list.querySelectorAll("[data-recurring-edit]").forEach(button=>button.onclick=()=>openRecurringEditor(button.dataset.recurringEdit));
+  list.querySelectorAll("[data-recurring-check]").forEach(button=>button.onclick=()=>toggleRecurringCheck(button.dataset.recurringCheck));
+  $("#recurringSuggestions").hidden=!recurringSuggestionsVisible;
+  $("#showRecurringSuggestions").setAttribute("aria-expanded",String(recurringSuggestionsVisible));
+  $("#showRecurringSuggestions").textContent=recurringSuggestionsVisible?"추천 접기":"반복 기록 추천";
+  if(recurringSuggestionsVisible)renderRecurringSuggestions();
+}
+function renderRecurringSuggestions(){
+  const suggestions=recurringSuggestions(S),list=$("#recurringSuggestionList");
+  list.innerHTML=suggestions.length?suggestions.map((plan,index)=>{
+    const dayLabel=plan.day===null?"미정":plan.day==="last"?"말일":plan.day+"일";
+    const records=plan.records.slice(-3).map(record=>record.date.slice(5).replace("-",".")+" "+won(record.amount)).join(" / ");
+    return `<div class="recurring-row"><div class="recurring-day"><span>${dayLabel}</span><small>후보</small></div>
+      <div class="recurring-entry"><div class="recurring-entry-top"><span class="recurring-name">${esc(plan.name)}</span><span class="recurring-value">${recurringAmountText(plan)}</span></div>
+      <div class="recurring-meta">${recurringAccountCategory(plan)} · ${plan.records.length}개월 반복</div>
+      <div class="recurring-suggestion-records">최근 기록 ${records}</div>
+      <div class="recurring-actions"><button type="button" data-recurring-suggest="${index}" aria-label="${esc(plan.name)} 후보 확인 및 추가">확인 후 추가</button></div></div></div>`;
+  }).join(""):'<div class="recurring-empty">아직 추가할 반복 기록 후보가 없습니다.<br>원하는 항목을 직접 추가할 수 있습니다.</div>';
+  list.querySelectorAll("[data-recurring-suggest]").forEach(button=>button.onclick=()=>{
+    const suggestion=suggestions[Number(button.dataset.recurringSuggest)];
+    if(suggestion)openRecurringEditor("",suggestion);
+  });
+}
+function openRecurringSheet(){
+  renderRecurringMonth();
+  if(openSheetSel!=="#recurringSheet")$("#recurringSheet").scrollTop=0;
+  openSheet("#recurringSheet");
+}
+function toggleRecurringCheck(ruleId){
+  const month=ym(cur),plan=S.recurringExpenses.find(item=>item.id===ruleId);
+  if(!plan||(plan.startMonth&&plan.startMonth>month))return;
+  const id=recurringCheckId(ruleId,month),previous=S.recurringExpenseChecks.find(check=>check.id===id);
+  const check={id,ruleId,month,checked:!previous?.checked,updatedAt:Math.max(Date.now(),itemUpdatedAt(previous)+1)};
+  S.recurringExpenseChecks=S.recurringExpenseChecks.filter(item=>item.id!==id).concat(check);
+  save();renderAll();toast(check.checked?"이 달 납부를 확인했습니다":"납부 확인을 취소했습니다");
+}
+function recurringSelectOptions(items,value,emptyLabel,missingLabel){
+  return `<option value="">${emptyLabel}</option>`+items.map(item=>
+    `<option value="${esc(String(item.id))}">${esc(String(item.name))}</option>`).join("")+
+    (value&&!items.some(item=>item.id===value)?`<option value="${esc(value)}">${missingLabel}</option>`:"");
+}
+function openRecurringEditor(id="",suggestion=null){
+  const existing=id?S.recurringExpenses.find(plan=>plan.id===id):null;
+  if(id&&!existing){toast("다른 기기에서 일정이 삭제되었습니다");openRecurringSheet();return;}
+  const plan=existing||suggestion||{};
+  recurringEditingId=id;recurringEditingAt=itemUpdatedAt(existing);recurringEditingKey=plan.matchKey||"";
+  $("#recurringEditTitle").textContent=existing?"고정지출 수정":"고정지출 추가";
+  $("#recurringEditNote").textContent=suggestion?"반복 기록을 바탕으로 채운 후보입니다. 실제 매월 출금일·예상 금액·계좌를 확인해 주세요.":"매달 반복되는 출금 일정을 등록하세요. 실제 거래 기록에는 영향을 주지 않습니다.";
+  $("#recurringName").value=plan.name||"";
+  $("#recurringDay").innerHTML='<option value="">미정</option>'+Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}일</option>`).join("")+'<option value="last">말일</option>';
+  $("#recurringDay").value=plan.day===null||plan.day===undefined?"":String(plan.day);
+  $("#recurringAmount").value=plan.amount===null||plan.amount===undefined?"":plan.amount.toLocaleString("ko-KR");
+  $("#recurringVariable").checked=plan.variable===true;
+  $("#recurringAccount").innerHTML=recurringSelectOptions(S.accounts,plan.account,"미지정","이전 계좌 (확인 필요)");
+  $("#recurringAccount").value=plan.account||"";
+  $("#recurringCategory").innerHTML=recurringSelectOptions(S.categories.expense,plan.category,"미지정","이전 카테고리 (확인 필요)");
+  $("#recurringCategory").value=plan.category||"";
+  $("#recurringStartMonth").value=plan.startMonth||ym(cur);
+  $("#deleteRecurring").hidden=!existing;
+  $("#recurringEditSheet").scrollTop=0;openSheet("#recurringEditSheet");
+}
+$("#openRecurring").onclick=()=>{recurringSuggestionsVisible=false;openRecurringSheet();};
+$("#closeRecurring").onclick=closeSheet;
+$("#addRecurring").onclick=()=>openRecurringEditor();
+$("#showRecurringSuggestions").onclick=()=>{recurringSuggestionsVisible=!recurringSuggestionsVisible;renderRecurringMonth();};
+$("#backToRecurring").onclick=openRecurringSheet;
+$("#prevRecurringMonth").onclick=()=>shift(-1);
+$("#nextRecurringMonth").onclick=()=>shift(1);
+$("#recurringAmount").oninput=event=>{
+  const digits=event.target.value.replace(/[^\d]/g,"").replace(/^0+(?=\d)/,"");
+  event.target.value=digits.replace(/\B(?=(\d{3})+(?!\d))/g,",");
+};
+$("#saveRecurring").onclick=()=>{
+  const name=$("#recurringName").value.trim(),startMonth=$("#recurringStartMonth").value;
+  const rawAmount=$("#recurringAmount").value.replace(/,/g,"").trim(),amount=normalizeRecurringAmount(rawAmount);
+  if(!name){toast("항목명을 입력하세요");return;}
+  if(!validRecurringMonth(startMonth)){toast("적용 시작 월을 확인하세요");return;}
+  if(rawAmount&&(!/^\d+$/.test(rawAmount)||amount===null)){toast("예상 금액을 확인하세요");return;}
+  const existing=recurringEditingId?S.recurringExpenses.find(plan=>plan.id===recurringEditingId):null;
+  if(recurringEditingId&&!existing){toast("다른 기기에서 일정이 삭제되었습니다");openRecurringSheet();return;}
+  if(existing&&itemUpdatedAt(existing)>recurringEditingAt&&!confirm("다른 기기에서 수정된 일정입니다. 지금 입력한 내용으로 저장할까요?"))return;
+  const plan=normalizeRecurringExpense({id:recurringEditingId||uid(),name,startMonth,
+    day:$("#recurringDay").value,amount,variable:$("#recurringVariable").checked,
+    account:$("#recurringAccount").value,category:$("#recurringCategory").value,
+    matchKey:recurringEditingKey,updatedAt:Math.max(Date.now(),itemUpdatedAt(existing)+1)});
+  if(!plan){toast("일정 정보를 확인하세요");return;}
+  snapshotState("고정지출 저장 전",S);
+  S.recurringExpenses=S.recurringExpenses.filter(item=>item.id!==plan.id).concat(plan);
+  delete S.deletedRecurringExpenses[plan.id];
+  save();renderAll();openRecurringSheet();toast(existing?"고정지출 일정을 수정했습니다":"고정지출 일정을 추가했습니다");
+};
+$("#deleteRecurring").onclick=()=>{
+  const plan=S.recurringExpenses.find(item=>item.id===recurringEditingId);
+  if(!plan){openRecurringSheet();return;}
+  if(!confirm(plan.name+"의 반복 일정을 삭제할까요? 기존 거래 내역은 삭제되지 않습니다."))return;
+  snapshotState("고정지출 삭제 전",S);
+  S.deletedRecurringExpenses[plan.id]=Math.max(Date.now(),itemUpdatedAt(plan)+1);
+  S.recurringExpenses=S.recurringExpenses.filter(item=>item.id!==plan.id);
+  S.recurringExpenseChecks=S.recurringExpenseChecks.filter(check=>check.ruleId!==plan.id);
+  save();renderAll();openRecurringSheet();toast("고정지출 일정을 삭제했습니다");
+};
 
 function drawDonut(donutSel,legSel,byCat,total,centerLabel){
   const donut=$(donutSel),leg=$(legSel);
@@ -1976,6 +2369,7 @@ $("#deleteAcct").onclick=()=>{
   const id=$("#acctEditId").value;
   const used=S.transactions.some(t=>t.account===id||t.toAccount===id);
   if(used){toast("거래 내역이 있어 삭제할 수 없습니다");return;}
+  if(S.recurringExpenses.some(plan=>plan.account===id)){toast("고정지출 일정에서 사용 중인 계좌입니다");return;}
   if(S.accounts.length<=1){toast("최소 1개 계좌가 필요합니다");return;}
   S.deletedAccounts[id]=Date.now();
   S.accounts=S.accounts.filter(a=>a.id!==id);
@@ -2037,6 +2431,16 @@ function prepareRestoredState(data){
   restored.accounts=restored.accounts.map(account=>({...account,updatedAt:now}));
   for(const tx of restored.transactions)delete restored.deletedTransactions[tx.id];
   for(const account of restored.accounts)delete restored.deletedAccounts[account.id];
+  // 오래된 백업으로 거래를 복원해도 새로 등록한 출금 일정은 남겨 둠
+  if(!Array.isArray(data.recurringExpenses)){
+    restored.recurringExpenses=cloneData(S.recurringExpenses);
+    restored.recurringExpenseChecks=cloneData(S.recurringExpenseChecks);
+    restored.deletedRecurringExpenses=cloneData(S.deletedRecurringExpenses);
+  }else{
+    restored.recurringExpenses=restored.recurringExpenses.map(plan=>({...plan,updatedAt:now}));
+    restored.recurringExpenseChecks=restored.recurringExpenseChecks.map(check=>({...check,updatedAt:now}));
+    for(const plan of restored.recurringExpenses)delete restored.deletedRecurringExpenses[plan.id];
+  }
   return restored;
 }
 $("#exportBtn").onclick=()=>{
@@ -2084,6 +2488,8 @@ $("#resetBtn").onclick=()=>{
       Object.fromEntries(S.transactions.map(tx=>[tx.id,now])));
     fresh.deletedAccounts=mergeDeletedMaps(S.deletedAccounts,
       Object.fromEntries(S.accounts.map(account=>[account.id,now])));
+    fresh.deletedRecurringExpenses=mergeDeletedMaps(S.deletedRecurringExpenses,
+      Object.fromEntries(S.recurringExpenses.map(plan=>[plan.id,Math.max(now,itemUpdatedAt(plan)+1)])));
     fresh.accounts=fresh.accounts.map(account=>({...account,updatedAt:now}));
     for(const account of fresh.accounts)delete fresh.deletedAccounts[account.id];
     snapshotState("전체 초기화 전",S);
